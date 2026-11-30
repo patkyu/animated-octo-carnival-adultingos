@@ -9,7 +9,7 @@ Prepared from the **current code**. Re-check before every release; if you add an
 | Does the app collect or share any required user data types? | **Yes** — user-entered records sync to a private no-sign-in account once the app is online | `ensureAnonymousSession()` in `src/sync/auth.ts` |
 | Is all collected data encrypted in transit? | **Yes** | HTTPS only; `usesCleartextTraffic=false` |
 | Can users request that data be deleted? | **Yes** — in-app (immediate) and explained at `https://patkyu.github.io/animated-octo-carnival-adultingos/delete-account/` | `settings/delete-account.tsx`, `delete-account` function, public page; inactive no-sign-in accounts auto-deleted after 12 months |
-| Data shared with third parties? | **No sharing** in Play's sense; processors (Supabase, Anthropic) act on our behalf | Play treats service providers as not "sharing" |
+| Data shared with third parties? | **No sharing** in Play's sense; processors (Supabase, Anthropic, RevenueCat) act on our behalf | Play treats service providers as not "sharing" |
 
 ## Data types
 
@@ -21,6 +21,7 @@ Prepared from the **current code**. Re-check before every release; if you add an
 | Financial info → Other financial info | Yes | Optional | App functionality | User-entered bill/subscription amounts and payment dates; no account or card numbers |
 | App activity → Other user-generated content | Yes | Optional | App functionality | Tasks, notes, document metadata (dates, issuer, last 4 characters max) |
 | App activity → In-app search history | No | | | Searches stay on device |
+| Financial info → Purchase history | Yes | Optional (only if the person buys AdultingOS Plus) | App functionality (unlock Plus, Ask Adu allowance) | Plan, purchase/renewal/expiry dates, store and purchase token, via RevenueCat; payment itself is handled by Google Play — no card details reach us |
 | Messages → Other in-app messages | Yes | Optional (Ask Adu) | App functionality | AI questions/answers; processed by AI provider |
 | App info and performance → Diagnostics | No (v1.0) | | | Add if a crash reporter is enabled |
 | Device or other IDs | **Yes** | Required (when online) | App functionality, account management | A random account ID generated per installation (Supabase anonymous user) — not a hardware or advertising ID. No advertising ID (`AD_ID` permission removed) |

@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AI_DISCLAIMER, GOVERNMENT_DISCLAIMER, uuidv4 } from '@adultingos/shared';
-import { BACKEND_CONFIGURED } from '@/config/env';
+import { BACKEND_CONFIGURED, isEnabled } from '@/config/env';
 import { AiError, askAdu, hasAiConsent } from '@/features/ai';
+import { PLUS_ASK_ADU_PER_DAY, refreshServerAllowance, useAllowanceStore, useIsPlus } from '@/features/plus';
 import { useChat, type ChatMessage } from '@/features/chatStore';
 import { ensureAnonymousSession, useAuthStore } from '@/sync/auth';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -108,6 +109,7 @@ export default function Assistant() {
       if (!session) return;
       let live = true;
       void hasAiConsent().then((v) => live && setConsent(v)).catch(() => live && setConsent(false));
+      void refreshServerAllowance();
       return () => { live = false; };
     }, [session]),
   );
@@ -123,9 +125,11 @@ export default function Assistant() {
         conversationId: a.conversationId,
         messages: [...useChat.getState().messages, { id: a.messageId, role: 'assistant', content: a.answer, grounding: a.grounding, citations: a.citations, proposal: a.proposal, question: q }],
       });
+      void refreshServerAllowance();
     } catch (e) {
       const err = e instanceof AiError ? e : new AiError('unknown', 'Adu could not answer right now.');
       if (err.code === 'consent_required') setConsent(false);
+      if (err.code === 'free_limit_reached') void refreshServerAllowance();
       // Restore the question so nothing typed is lost; show the failure honestly.
       set({ draft: q, messages: [...useChat.getState().messages, { id: uuidv4(), role: 'assistant', content: err.message, failed: true }] });
     } finally {
@@ -133,6 +137,12 @@ export default function Assistant() {
       setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 100);
     }
   };
+
+  const allowance = useAllowanceStore((s) => s.allowance);
+  const isPlus = useIsPlus();
+  const premium = isEnabled('premium');
+  const left = allowance ? Math.max(0, allowance.limit - allowance.used) : 0;
+  const limitReached = !isPlus && allowance?.plan === 'free' && left === 0;
 
   if (!BACKEND_CONFIGURED) {
     return <Gate><Notice title="Ask Adu isn't available in this build">Adu answers on AdultingOS servers, which aren't set up in this version of the app. Your tasks, bills, documents and guides all work without it.</Notice></Gate>;
@@ -195,8 +205,26 @@ export default function Assistant() {
             <AppText color="textMuted">Adu is checking the guides…</AppText>
           </Row>
         ) : null}
+        {limitReached && premium ? (
+          <Card tone="catCelebrate">
+            <Stack gap={10}>
+              <Row gap={12}>
+                <Mascot id="adu" expression="happy" pose="hold" size={56} />
+                <AppText color="onCategory" style={{ flex: 1 }}>You've used this month's free questions. With AdultingOS Plus you can ask up to {PLUS_ASK_ADU_PER_DAY} a day.</AppText>
+              </Row>
+              <Button label="See AdultingOS Plus" icon="star" full onPress={() => router.push({ pathname: '/plus', params: { from: 'ask-adu' } })} />
+              <AppText variant="caption" color="onCategory" align="center">Free questions reset on the 1st of the month. Your tasks and guides keep working.</AppText>
+            </Stack>
+          </Card>
+        ) : null}
         {conversationId ? <AppText variant="caption" color="textMuted" align="center">AI-generated answers can be wrong. Check official sources before acting.</AppText> : null}
       </ScrollView>
+      {allowance?.plan === 'free' && premium && !limitReached ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${left} of ${allowance.limit} free questions left this month. Learn about AdultingOS Plus.`}
+          onPress={() => router.push({ pathname: '/plus', params: { from: 'ask-adu' } })} style={{ paddingHorizontal: 16, paddingTop: 6, backgroundColor: t.c.surface, borderTopWidth: 1, borderColor: t.c.border }}>
+          <AppText variant="caption" color="textMuted" align="center">{left} of {allowance.limit} free questions left this month · <AppText variant="caption" color="primary">Get Plus</AppText></AppText>
+        </Pressable>
+      ) : null}
       <Row style={{ padding: 12, borderTopWidth: 1, borderColor: t.c.border, backgroundColor: t.c.surface }} gap={8}>
         <TextInput
           accessibilityLabel="Your question for Adu"

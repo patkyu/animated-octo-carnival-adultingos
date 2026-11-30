@@ -7,7 +7,7 @@ import { getPreferences, getProfile } from '@/db/settings';
 import { dataChanged } from '@/lib/events';
 
 export type AiErrorCode =
-  | 'not_configured' | 'signed_out' | 'offline' | 'consent_required' | 'quota_exceeded' | 'ai_unavailable' | 'invalid_response' | 'unknown';
+  | 'not_configured' | 'signed_out' | 'offline' | 'consent_required' | 'quota_exceeded' | 'free_limit_reached' | 'ai_unavailable' | 'invalid_response' | 'unknown';
 
 export class AiError extends Error {
   constructor(public code: AiErrorCode, message: string) {

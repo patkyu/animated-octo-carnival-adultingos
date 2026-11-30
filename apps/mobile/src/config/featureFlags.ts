@@ -29,7 +29,7 @@ export const FEATURE_FLAGS = {
   life_milestones: { description: 'Life milestone templates (Phase 4).', production: false, development: false },
   household: { description: 'Household management (Phase 4).', production: false, development: false },
   routines: { description: 'Wellness routines (Phase 4).', production: false, development: false },
-  premium: { description: 'AdultingOS Plus subscription (requires Google Play Billing).', production: false, development: false },
+  premium: { description: 'AdultingOS Plus (Google Play Billing via RevenueCat). Needs EXPO_PUBLIC_REVENUECAT_ANDROID_KEY; can be switched off remotely.', production: true, development: true },
   document_vault: { description: 'Encrypted document uploads (requires security assessment).', production: false, development: false },
 } as const satisfies Record<string, FlagDef>;
 

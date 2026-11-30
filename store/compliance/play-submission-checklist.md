@@ -16,6 +16,7 @@ Legend: ✅ done in this repository · 🟡 prepared, needs a human/credential �
 - 🟡 App access: reviewer test account on the production backend (or note that only Ask Adu needs an account)
 - 🟡 Ads declaration: **No ads**
 - 🟡 Financial features declaration: tracking only, no financial services
+- 🟡 AdultingOS Plus: products `plus_monthly`, `plus_annual` (subscriptions) and `plus_lifetime` (one-time) created and activated in Play Console; RevenueCat connected; listing says "Free to download, optional AdultingOS Plus"; Data safety → Purchase history declared (see `docs/deployment/plus-billing.md`)
 - 🟡 Government-information disclosure: independent, not affiliated; official sources linked
 - 🟡 AI-generated content: in-app reporting ✅ (Report this answer), labelling ✅, moderation ✅ (provider safeguards + output filter) — declare in Console
 

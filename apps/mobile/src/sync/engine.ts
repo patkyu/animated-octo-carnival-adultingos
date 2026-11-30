@@ -168,7 +168,9 @@ async function pullSettings(): Promise<void> {
     await kvSet('profile', next);
   }
   if (pr) {
+    // The Plus accent colour is device-only (not in user_preferences); keep it.
     const next: Preferences = {
+      accent: (await getPreferences()).accent,
       theme: pr.theme, reducedMotion: pr.reduced_motion, showMascots: pr.show_mascots, mascotAnimations: pr.mascot_animations,
       gamificationEnabled: pr.gamification_enabled, aiIncludeRecords: pr.ai_include_records,
     };

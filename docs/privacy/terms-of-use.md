@@ -18,6 +18,16 @@ AdultingOS does not process government applications, submit forms, execute bank 
 
 Guides and Ask Adu provide general information only and are not legal, tax, medical or financial advice. AI-generated content may be incomplete or inaccurate. Check official sources and consult a qualified professional for decisions about your situation.
 
+## AdultingOS Plus
+
+AdultingOS is free to download and use. AdultingOS Plus is an optional paid upgrade that adds features (such as a larger Ask Adu allowance, Money Insights and extra colour themes). Features that are free will not be moved behind Plus without notice in the app.
+
+Plus is sold through Google Play as a monthly or yearly subscription, or as a one-time lifetime purchase. Prices are shown before you buy, in your local currency, and include applicable taxes as charged by Google.
+
+Subscriptions renew automatically at the end of each period until you cancel. You can cancel at any time in Google Play → Payments and subscriptions → Subscriptions; Plus stays active until the end of the period already paid. If a free trial is offered, you are charged when it ends unless you cancel at least 24 hours before.
+
+Refunds are handled under Google Play's refund policies. Lifetime means for as long as AdultingOS Plus is offered on Google Play; if we ever stop offering it, we will give reasonable notice in the app. The Ask Adu allowance is a fair-use limit and may change with notice.
+
 ## Your content
 
 You own what you enter. You give us permission to store and process it only to provide the service. Do not enter full ID numbers, card details or passwords.

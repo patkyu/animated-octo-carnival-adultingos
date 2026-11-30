@@ -12,9 +12,11 @@ import { Mascot } from '@/ui/Mascot';
 import { TaskRow } from '@/ui/TaskRow';
 import { EmptyState, ErrorState, LoadingList } from '@/ui/states';
 import { isEnabled } from '@/config/env';
+import { usePlusStore } from '@/features/plus';
 
 export default function Bills() {
   const t = useTheme();
+  const plusAvailable = usePlusStore((s) => s.available);
   const { data, isLoading, error, refetch } = useData(['bills-overview'], async () => {
     const [bills, overview, upcoming] = await Promise.all([listBills(), financeOverview(), listItems({ kinds: ['bill'], status: 'open' })]);
     const seen = new Set<string>();
@@ -98,6 +100,7 @@ export default function Bills() {
               ))}
             </Stack>
             {isEnabled('subscriptions') ? <Button label="Subscriptions" icon="repeat" variant="secondary" onPress={() => router.push('/subscriptions')} /> : null}
+            {isEnabled('premium') && plusAvailable ? <Button label="Money Insights" icon="bar-chart-2" variant="secondary" onPress={() => router.push('/insights')} /> : null}
           </>
         )}
         <AppText variant="caption" color="textMuted">{FINANCE_DISCLAIMER} {data?.bills.some((b) => b.currency !== 'PHP') ? 'Totals include PHP bills only.' : ''}</AppText>

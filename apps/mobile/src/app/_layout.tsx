@@ -21,7 +21,8 @@ import { debounce, onDataChanged } from '@/lib/events';
 import { invalidateAll, queryClient } from '@/lib/useData';
 import { reconcileReminders, setupNotificationChannels, snoozeFromNotification } from '@/notifications/scheduler';
 import { useAppStore } from '@/state/appStore';
-import { ensureAnonymousSession, initAuth } from '@/sync/auth';
+import { ensureAnonymousSession, initAuth, useAuthStore } from '@/sync/auth';
+import { initPlus } from '@/features/plus';
 import { syncNow } from '@/sync/engine';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { ToastHost, toast } from '@/ui/overlays';
@@ -75,6 +76,7 @@ export default function RootLayout() {
         await runMaintenance(); // time zone follow + subscription renewals
         await reload();
         await initAuth();
+        void initPlus(useAuthStore.getState().session?.user.id ?? null); // AdultingOS Plus (never blocks startup)
         void ensureAnonymousSession(); // no-sign-in account; retries on foreground
         if (Platform.OS !== 'web') await setupNotificationChannels();
         void reconcileReminders();
@@ -85,6 +87,12 @@ export default function RootLayout() {
       }
     })();
   }, [reload]);
+
+  // Keep RevenueCat's user in step with the account (anonymous → signed in, etc.).
+  useEffect(() => useAuthStore.subscribe((s, prev) => {
+    const id = s.session?.user.id ?? null;
+    if (id && id !== (prev.session?.user.id ?? null)) void initPlus(id);
+  }), []);
 
   useEffect(() => {
     const off = onDataChanged((scope) => {

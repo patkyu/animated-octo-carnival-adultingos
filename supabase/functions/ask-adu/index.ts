@@ -17,7 +17,10 @@ import {
   todayIn, wantsPersonalRecords, type Citation, type Excerpt, type RecordLine,
 } from '../_shared/adu.ts';
 
+/** AdultingOS Plus: fair-use daily cap. */
 const DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_MESSAGE_LIMIT') ?? '30');
+/** Free plan: questions per calendar month (UTC). */
+const FREE_MONTHLY_LIMIT = Number(Deno.env.get('AI_FREE_MONTHLY_LIMIT') ?? '10');
 const TIMEOUT_MS = Number(Deno.env.get('AI_TIMEOUT_MS') ?? '30000');
 
 Deno.serve(async (req) => {
@@ -41,9 +44,17 @@ Deno.serve(async (req) => {
   const { data: consent } = await db.rpc('has_consent', { p_user: uid, p_type: 'ai_processing' });
   if (!consent) return fail(req, 403, 'consent_required', 'Please review and accept how Ask Adu processes your messages first.');
 
-  const { data: used } = await admin.rpc('ai_messages_today', { p_user: uid });
-  if ((used ?? 0) >= DAILY_LIMIT) {
-    return fail(req, 429, 'quota_exceeded', `You've reached today's limit of ${DAILY_LIMIT} questions. Your tasks and guides still work as usual.`);
+  const { data: plus } = await admin.rpc('has_entitlement', { p_user: uid, p_entitlement: 'plus' });
+  if (plus) {
+    const { data: used } = await admin.rpc('ai_messages_today', { p_user: uid });
+    if ((used ?? 0) >= DAILY_LIMIT) {
+      return fail(req, 429, 'quota_exceeded', `You've reached today's limit of ${DAILY_LIMIT} questions. Your tasks and guides still work as usual.`);
+    }
+  } else {
+    const { data: used } = await admin.rpc('ai_messages_this_month', { p_user: uid });
+    if ((used ?? 0) >= FREE_MONTHLY_LIMIT) {
+      return fail(req, 429, 'free_limit_reached', `You've used your ${FREE_MONTHLY_LIMIT} free Ask Adu questions this month. Get AdultingOS Plus for more, or wait until next month. Your tasks and guides still work as usual.`);
+    }
   }
 
   const provider = getProvider();

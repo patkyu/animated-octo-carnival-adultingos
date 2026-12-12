@@ -37,7 +37,7 @@
 | 25 | Offline: local-first, durable outbox, sync states, conflict handling (LWW), AI disabled offline | ✅/🟢 | Sync against a live server not exercised |
 | 26 | Security & privacy controls, data rights, retention, public deletion page, accurate policy draft | 🟡 | Policy needs legal/DPO review; no external security test yet |
 | 27 | Admin portal: guides, sources, review/approval, versions, outdated alerts, reports, flags, aggregate analytics, audit, roles | ✅ | Builds; needs a backend to use. Publication *scheduling* ⬜ (publish is manual) |
-| 28 | Monetization | ⬜ | Premium flag off; Play Billing not integrated (spec: keep disabled) |
+| 28 | Monetization | ✅ | AdultingOS Plus via RevenueCat + Google Play Billing (monthly, yearly, lifetime); server-enforced Ask Adu allowance; Money Insights; accent themes. Needs store setup: `docs/deployment/plus-billing.md` |
 | 29 | Analytics | 🟡 | Aggregate server metrics only; no SDK (privacy-first) |
 | 30 | Unit / integration / E2E / performance tests | 🟡 | Unit ✅, DB ✅, Edge ✅, web E2E ✅; Android E2E written not run; performance not measured |
 | 31–32 | Store assets, descriptions, compliance docs | 🟡 | 7/8 screenshots; promo video concept only |

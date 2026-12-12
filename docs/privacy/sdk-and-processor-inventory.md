@@ -8,6 +8,8 @@
 | @supabase/supabase-js | App, portal, public site | Account e-mail, synced records, AI messages, reports | Yes → Supabase | Processor; region per project |
 | Supabase (Postgres, Auth, Edge Functions) | Server | As above | — | Processor (DPA required) |
 | Anthropic API (via `ask-adu`) | Server | AI question text (long numbers removed), retrieved guide excerpts, optionally titles + due dates of upcoming items | Yes → Anthropic | Only after `ai_processing` consent; record access needs `ai_record_access` consent too. Review the provider's data-retention terms and record them in the privacy policy |
+| react-native-purchases (RevenueCat SDK) 11.0.3 | App (Android) | Random account ID (Supabase user id), Google Play purchase tokens, device/app info needed by Play Billing | Yes → RevenueCat (USA) | Processor; only used for AdultingOS Plus. Sign RevenueCat's DPA; Google Play Billing processes the payment |
+| RevenueCat → `revenuecat-webhook` | Server | Purchase events: account ID, product, dates, store, environment | RevenueCat → Supabase | Shared-secret authenticated; writes `public.entitlements` only |
 | Google Sign-In (via Supabase OAuth) | System browser | Google account e-mail | Yes → Google | Optional |
 | expo-web-browser / auth-session | App | OAuth redirect | — | |
 | @react-native-community/netinfo | App | Connectivity state | No | |

@@ -30,6 +30,10 @@ verify_jwt = true
 [functions.delete-account]
 verify_jwt = true
 
+# Called by RevenueCat with a shared secret, not a user JWT.
+[functions.revenuecat-webhook]
+verify_jwt = false
+
 [db.seed]
 enabled = true
 sql_paths = ["./seeds/01_reference_data.sql"]

@@ -21,6 +21,8 @@ export interface Preferences {
   mascotAnimations: boolean;
   gamificationEnabled: boolean;
   aiIncludeRecords: boolean;
+  /** AdultingOS Plus accent; non-Plus users always see teal. */
+  accent: 'teal' | 'plum' | 'ocean' | 'rose' | 'forest';
 }
 
 export interface NotificationPrefs {
@@ -65,6 +67,7 @@ export const DEFAULT_PREFS: Preferences = {
   mascotAnimations: true,
   gamificationEnabled: true,
   aiIncludeRecords: false,
+  accent: 'teal',
 };
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {

@@ -41,7 +41,7 @@ Everything the code can do without your accounts, keys or decisions is done and 
 | 17 | GitHub repo visibility (currently **public**) | Recommend private until launch |
 | 18 | Launch with or without Ask Adu | Can ship with `AI_PROVIDER=disabled` and turn it on later |
 | 19 | Crash reporting (e.g. Sentry) | None in v1.0 — recommended; needs a privacy-policy/Data safety update |
-| 20 | Premium (AdultingOS Plus) pricing and timing | Stays off; Play Billing not integrated |
+| 20 | AdultingOS Plus prices (set in Play Console) | Built (RevenueCat + Play Billing). Until you add the RevenueCat key and products, the paywall stays hidden. Setup: `docs/deployment/plus-billing.md` |
 | 21 | Mascot animation files (Lottie) — hire an animator? | In-app code animation only |
 
 ## Optional: let me do more here

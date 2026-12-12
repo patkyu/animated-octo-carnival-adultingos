@@ -10,6 +10,8 @@ describe('legal content', () => {
     const text = JSON.stringify(PRIVACY_POLICY);
     expect(text).toContain('Data Privacy Act of 2012');
     expect(text).toContain('Anthropic'); // AI processor must be disclosed
+    expect(text).toContain('RevenueCat'); // billing processor must be disclosed
+    expect(JSON.stringify(TERMS)).toMatch(/renew automatically/i); // subscription terms disclosed
   });
   it('terms carry the mandatory government disclaimer verbatim', () => {
     expect(JSON.stringify(TERMS)).toContain(GOVERNMENT_DISCLAIMER);
@@ -21,7 +23,7 @@ describe('legal content', () => {
 
 describe('release safety', () => {
   it('unreleased modules and draft-guide preview are off in production', () => {
-    for (const k of ['guides_unverified_preview', 'savings_goals', 'life_milestones', 'household', 'routines', 'premium', 'document_vault'] as const) {
+    for (const k of ['guides_unverified_preview', 'savings_goals', 'life_milestones', 'household', 'routines', 'document_vault'] as const) {
       expect(FEATURE_FLAGS[k].production).toBe(false);
     }
   });

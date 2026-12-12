@@ -12,6 +12,7 @@ import { ConfirmDialog, toast } from '@/ui/overlays';
 import { Pressable } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { cancelAllReminders } from '@/notifications/scheduler';
+import { usePlusStore } from '@/features/plus';
 
 function Item({ icon, label, to, detail }: { icon: IconName; label: string; to: string; detail?: string }) {
   const t = useTheme();
@@ -34,6 +35,8 @@ export default function Profile() {
   const sync = useSyncStore();
   const [confirmOut, setConfirmOut] = useState(false);
   const anonymous = isAnonymousSession(session);
+  const plus = usePlusStore();
+  const showPlus = isEnabled('premium') && plus.available;
   const m = MASCOTS[profile.favoriteMascot];
   const syncText =
     sync.status === 'syncing' ? 'Syncing…' : sync.status === 'offline' ? 'Offline — will sync later' : sync.status === 'error' ? 'Sync paused — will retry' :
@@ -77,6 +80,20 @@ export default function Profile() {
         </Card>
       ) : null}
 
+      {showPlus ? (
+        <Card tone={plus.isPlus ? 'catPositive' : 'catCelebrate'} onPress={() => router.push('/plus')}
+          accessibilityLabel={plus.isPlus ? 'AdultingOS Plus is active. Manage Plus.' : 'Get AdultingOS Plus'}>
+          <Row gap={12}>
+            <Mascot id="adu" expression={plus.isPlus ? 'celebrating' : 'excited'} size={52} force />
+            <Stack gap={2} style={{ flex: 1 }}>
+              <AppText variant="bodyStrong" color="onCategory">{plus.isPlus ? 'AdultingOS Plus' : 'Get AdultingOS Plus'}</AppText>
+              <AppText variant="support" color="onCategory">{plus.isPlus ? 'Thank you for your support! Tap to manage.' : 'More Ask Adu, Money Insights and colour themes.'}</AppText>
+            </Stack>
+            <Icon name="chevron-right" color="onCategory" />
+          </Row>
+        </Card>
+      ) : null}
+
       <Card>
         <Stack gap={0}>
           <Item icon="user" label="Personal profile" to="/settings/profile" />
@@ -91,6 +108,7 @@ export default function Profile() {
         <Stack gap={0}>
           <Item icon="file-text" label="Documents" to="/documents" />
           <Item icon="credit-card" label="Bills" to="/bills" />
+          {showPlus ? <Item icon="bar-chart-2" label="Money Insights" to="/insights" detail={plus.isPlus ? undefined : 'Plus'} /> : null}
           {isEnabled('subscriptions') ? <Item icon="repeat" label="Subscriptions" to="/subscriptions" /> : null}
           <Item icon="calendar" label="Calendar" to="/calendar" />
           <Item icon="search" label="Search" to="/search" />

@@ -112,6 +112,29 @@ export const darkColors: ColorTokens = {
   shadow: 'rgba(0,0,0,0.35)',
 };
 
+/**
+ * AdultingOS Plus accent colours. Each overrides only the primary family;
+ * measured WCAG contrast: white on light primary ≥ 5.9:1, primary on ivory ≥ 5.5:1,
+ * dark primary on background ≥ 8.8:1, onPrimary on dark primary ≥ 8.4:1.
+ */
+export type AccentId = 'teal' | 'plum' | 'ocean' | 'rose' | 'forest';
+type AccentSet = Pick<ColorTokens, 'primary' | 'primaryPressed' | 'onPrimary' | 'primarySoft' | 'onPrimarySoft' | 'focus'>;
+export const ACCENTS: { id: AccentId; name: string; plus: boolean; light: AccentSet | null; dark: AccentSet | null }[] = [
+  { id: 'teal', name: 'AdultingOS Teal', plus: false, light: null, dark: null },
+  { id: 'plum', name: 'Ube Plum', plus: true,
+    light: { primary: '#6B4FA0', primaryPressed: '#553D82', onPrimary: '#FFFFFF', primarySoft: '#ECE6FA', onPrimarySoft: '#3E2A63', focus: '#7A5FB0' },
+    dark: { primary: '#C3B1F0', primaryPressed: '#D5C8F5', onPrimary: '#1E1433', primarySoft: '#2E2648', onPrimarySoft: '#E6DEFB', focus: '#D5C8F5' } },
+  { id: 'ocean', name: 'Manila Bay Blue', plus: true,
+    light: { primary: '#2F5F8A', primaryPressed: '#244B6E', onPrimary: '#FFFFFF', primarySoft: '#DCEBFA', onPrimarySoft: '#1C3A56', focus: '#3A6F9E' },
+    dark: { primary: '#9CC7F0', primaryPressed: '#B8D7F4', onPrimary: '#0E2236', primarySoft: '#1D3346', onPrimarySoft: '#DCEBFA', focus: '#B8D7F4' } },
+  { id: 'rose', name: 'Sampaguita Rose', plus: true,
+    light: { primary: '#A8434C', primaryPressed: '#88363D', onPrimary: '#FFFFFF', primarySoft: '#FBE3E3', onPrimarySoft: '#6E2A30', focus: '#B5525B' },
+    dark: { primary: '#F4A6AC', primaryPressed: '#F7BDC1', onPrimary: '#3A1418', primarySoft: '#43262A', onPrimarySoft: '#FBE3E3', focus: '#F7BDC1' } },
+  { id: 'forest', name: 'Banahaw Green', plus: true,
+    light: { primary: '#3D6B30', primaryPressed: '#30552A', onPrimary: '#FFFFFF', primarySoft: '#E1F0D8', onPrimarySoft: '#26421E', focus: '#4A7D3B' },
+    dark: { primary: '#A6D98F', primaryPressed: '#BDE3AB', onPrimary: '#16290F', primarySoft: '#24391E', onPrimarySoft: '#E1F0D8', focus: '#BDE3AB' } },
+];
+
 /** 8dp grid. */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 export const radius = { sm: 12, md: 16, lg: 20, xl: 24, pill: 999 } as const;

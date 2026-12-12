@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: isProd ? 'AdultingOS' : APP_ENV === 'demo' ? 'AdultingOS Demo' : 'AdultingOS Dev',
   slug: 'adultingos',
   scheme: 'adultingos',
-  version: '1.0.1',
+  version: '1.0.2',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -21,15 +21,16 @@ const config: ExpoConfig = {
   android: {
     // Proposed id — confirm availability in Play Console before the first upload.
     package: isProd ? 'com.adultingos.app' : `com.adultingos.app.${APP_ENV === 'demo' ? 'demo' : 'dev'}`,
-    versionCode: 2,
+    versionCode: 3,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       monochromeImage: './assets/adaptive-icon-monochrome.png',
       backgroundColor: '#174B49',
     },
     // Only what implemented features need: notifications (POST_NOTIFICATIONS),
-    // re-arming reminders after a restart (RECEIVE_BOOT_COMPLETED) and vibration.
-    permissions: ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.VIBRATE'],
+    // re-arming reminders after a restart (RECEIVE_BOOT_COMPLETED), vibration, and Google Play
+    // Billing for the optional AdultingOS Plus upgrade (com.android.vending.BILLING).
+    permissions: ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.VIBRATE', 'com.android.vending.BILLING'],
     blockedPermissions: [
       'android.permission.SCHEDULE_EXACT_ALARM',
       'android.permission.USE_EXACT_ALARM',
@@ -110,6 +111,8 @@ const config: ExpoConfig = {
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
     googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
+    // RevenueCat public SDK key (goog_…), for AdultingOS Plus purchases.
+    revenuecatAndroidKey: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY ?? '',
     supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL || 'work.patkyu@gmail.com',
     privacyPolicyUrl: 'https://patkyu.github.io/animated-octo-carnival-adultingos/privacy/',
     termsUrl: 'https://patkyu.github.io/animated-octo-carnival-adultingos/terms/',

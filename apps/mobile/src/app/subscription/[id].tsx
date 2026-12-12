@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { SUBSCRIPTION_CATEGORIES, describeRule, formatDateLong, formatDateShort, formatMinor, labelFor, todayInZone, type LocalDate } from '@adultingos/shared';
+import { CategoryIcon } from '@/ui/Badges';
+import { SUBSCRIPTION_CATEGORIES, categoryMeta, describeRule, formatDateLong, formatDateShort, formatMinor, labelFor, todayInZone, type LocalDate } from '@adultingos/shared';
 import { completeOccurrence, currentOccurrence, deleteObligation } from '@/db/obligations';
 import { getSubscriptionByObligation, reactivateSubscription, recordSubscriptionCanceled, subscriptionHistory } from '@/db/finance';
 import { useData } from '@/lib/useData';
@@ -33,6 +34,7 @@ export default function SubscriptionDetail() {
         <AppText variant="title">{sub.obligation.title}</AppText>
         <Row gap={8} wrap>
           <StatusBadge label={sub.status === 'active' ? 'Active' : `Canceled ${sub.canceledOn ? formatDateShort(sub.canceledOn) : ''}`} tone={sub.status === 'active' ? 'success' : 'neutral'} />
+          <CategoryIcon {...categoryMeta(SUBSCRIPTION_CATEGORIES, sub.category)} size={24} />
           <AppText variant="caption" color="textMuted">{labelFor(SUBSCRIPTION_CATEGORIES, sub.category)}</AppText>
         </Row>
         <SyncLabel state={sub.obligation.syncState} />

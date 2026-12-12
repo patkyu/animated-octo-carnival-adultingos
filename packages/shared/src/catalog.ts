@@ -70,33 +70,190 @@ export function documentTemplate(key: string): DocumentTemplate {
   return DOCUMENT_TEMPLATES.find((t) => t.key === key) ?? DOCUMENT_TEMPLATES[DOCUMENT_TEMPLATES.length - 1]!;
 }
 
+/** Soft brand tones used behind category icons and organisation badges. */
+export type BadgeTone = 'mint' | 'lavender' | 'peach' | 'sky' | 'butter' | 'blush';
+
+/**
+ * `icon` is a Material Community Icons glyph name (rendered by the app). These
+ * are generic pictograms — never a company's or agency's logo.
+ */
 export const BILL_CATEGORIES = [
-  { key: 'electricity', label: 'Electricity' },
-  { key: 'water', label: 'Water' },
-  { key: 'internet', label: 'Internet' },
-  { key: 'mobile', label: 'Mobile phone' },
-  { key: 'rent', label: 'Rent' },
-  { key: 'insurance', label: 'Insurance' },
-  { key: 'credit_card', label: 'Credit card' },
-  { key: 'loan', label: 'Loan installment' },
-  { key: 'tuition', label: 'Tuition' },
-  { key: 'membership', label: 'Membership' },
-  { key: 'gov_contribution', label: 'Government contribution' },
-  { key: 'other', label: 'Other' },
-] as const;
+  { key: 'electricity', label: 'Electricity', icon: 'lightning-bolt', tone: 'butter' },
+  { key: 'water', label: 'Water', icon: 'water', tone: 'sky' },
+  { key: 'internet', label: 'Internet', icon: 'wifi', tone: 'lavender' },
+  { key: 'mobile', label: 'Mobile phone', icon: 'cellphone', tone: 'mint' },
+  { key: 'rent', label: 'Rent', icon: 'home-city', tone: 'peach' },
+  { key: 'insurance', label: 'Insurance', icon: 'shield-check', tone: 'mint' },
+  { key: 'credit_card', label: 'Credit card', icon: 'credit-card-outline', tone: 'lavender' },
+  { key: 'loan', label: 'Loan installment', icon: 'hand-coin', tone: 'peach' },
+  { key: 'tuition', label: 'Tuition', icon: 'school', tone: 'sky' },
+  { key: 'membership', label: 'Membership', icon: 'card-account-details-outline', tone: 'blush' },
+  { key: 'gov_contribution', label: 'Government contribution', icon: 'bank', tone: 'butter' },
+  { key: 'other', label: 'Other', icon: 'receipt', tone: 'blush' },
+] as const satisfies ReadonlyArray<{ key: string; label: string; icon: string; tone: BadgeTone }>;
 export type BillCategory = (typeof BILL_CATEGORIES)[number]['key'];
 
+export interface BillProvider {
+  name: string;
+  /** 1–4 characters shown in the provider's badge (a monogram, not a logo). */
+  short: string;
+}
+
+/**
+ * Common Philippine billers per category, for the provider picker. Users can
+ * always type a provider that isn't listed. Names only — no logos, no
+ * affiliation implied.
+ */
+export const BILL_PROVIDERS: Partial<Record<BillCategory, readonly BillProvider[]>> = {
+  electricity: [
+    { name: 'Meralco', short: 'MER' },
+    { name: 'Visayan Electric (VECO)', short: 'VECO' },
+    { name: 'Davao Light', short: 'DLP' },
+    { name: 'MORE Power (Iloilo)', short: 'MORE' },
+    { name: 'Cagayan Electric (CEPALCO)', short: 'CEP' },
+    { name: 'Angeles Electric (AEC)', short: 'AEC' },
+    { name: 'Mactan Electric (MECO)', short: 'MECO' },
+    { name: 'Dagupan Electric (DECORP)', short: 'DEC' },
+    { name: 'Clark Electric (CEDC)', short: 'CEDC' },
+    { name: 'Subic EnerZone', short: 'SEZ' },
+    { name: 'Benguet Electric Cooperative (BENECO)', short: 'BEN' },
+    { name: 'Local electric cooperative', short: 'EC' },
+  ],
+  water: [
+    { name: 'Maynilad', short: 'MAY' },
+    { name: 'Manila Water', short: 'MW' },
+    { name: 'PrimeWater', short: 'PW' },
+    { name: 'Laguna Water', short: 'LW' },
+    { name: 'Metro Cebu Water District (MCWD)', short: 'MCWD' },
+    { name: 'Davao City Water District (DCWD)', short: 'DCWD' },
+    { name: 'Baguio Water District', short: 'BWD' },
+    { name: 'Boracay Water', short: 'BW' },
+    { name: 'Local water district', short: 'WD' },
+  ],
+  internet: [
+    { name: 'PLDT Home', short: 'PLDT' },
+    { name: 'Globe At Home', short: 'GAH' },
+    { name: 'Converge', short: 'CON' },
+    { name: 'Sky Fiber', short: 'SKY' },
+    { name: 'DITO Home', short: 'DITO' },
+    { name: 'Starlink', short: 'STAR' },
+    { name: 'Smart Bro', short: 'BRO' },
+  ],
+  mobile: [
+    { name: 'Globe Postpaid', short: 'GLB' },
+    { name: 'Smart Postpaid', short: 'SMT' },
+    { name: 'DITO', short: 'DITO' },
+    { name: 'TNT', short: 'TNT' },
+    { name: 'TM', short: 'TM' },
+    { name: 'GOMO', short: 'GOMO' },
+  ],
+  credit_card: [
+    { name: 'BDO', short: 'BDO' },
+    { name: 'BPI', short: 'BPI' },
+    { name: 'Metrobank', short: 'MB' },
+    { name: 'Security Bank', short: 'SB' },
+    { name: 'RCBC', short: 'RCBC' },
+    { name: 'UnionBank', short: 'UB' },
+    { name: 'EastWest', short: 'EW' },
+    { name: 'China Bank', short: 'CBC' },
+    { name: 'PNB', short: 'PNB' },
+    { name: 'AUB', short: 'AUB' },
+    { name: 'Maybank', short: 'MAY' },
+    { name: 'HSBC', short: 'HSBC' },
+  ],
+  loan: [
+    { name: 'Pag-IBIG housing loan', short: 'HDMF' },
+    { name: 'Pag-IBIG multi-purpose loan', short: 'HDMF' },
+    { name: 'SSS salary loan', short: 'SSS' },
+    { name: 'Home Credit', short: 'HC' },
+    { name: 'BillEase', short: 'BE' },
+    { name: 'GCash GLoan / GGives', short: 'GC' },
+    { name: 'Maya Credit / Loans', short: 'MAYA' },
+    { name: 'Bank loan', short: 'BANK' },
+    { name: 'Car loan', short: 'CAR' },
+  ],
+  insurance: [
+    { name: 'Sun Life', short: 'SUN' },
+    { name: 'AIA Philippines', short: 'AIA' },
+    { name: 'Pru Life UK', short: 'PRU' },
+    { name: 'Manulife', short: 'MAN' },
+    { name: 'AXA', short: 'AXA' },
+    { name: 'FWD', short: 'FWD' },
+    { name: 'Insular Life', short: 'IL' },
+    { name: 'Allianz PNB Life', short: 'APL' },
+    { name: 'Maxicare (HMO)', short: 'MAX' },
+    { name: 'Intellicare (HMO)', short: 'INT' },
+  ],
+  gov_contribution: [
+    { name: 'SSS', short: 'SSS' },
+    { name: 'PhilHealth', short: 'PHIC' },
+    { name: 'Pag-IBIG Fund', short: 'HDMF' },
+    { name: 'Pag-IBIG MP2 savings', short: 'MP2' },
+  ],
+};
+
+export function billProviders(category: string): readonly BillProvider[] {
+  return BILL_PROVIDERS[category as BillCategory] ?? [];
+}
+
 export const SUBSCRIPTION_CATEGORIES = [
-  { key: 'streaming', label: 'Streaming' },
-  { key: 'music', label: 'Music' },
-  { key: 'software', label: 'Software' },
-  { key: 'gym', label: 'Gym membership' },
-  { key: 'cloud', label: 'Cloud storage' },
-  { key: 'ai', label: 'AI service' },
-  { key: 'mobile_plan', label: 'Mobile plan' },
-  { key: 'other', label: 'Other' },
-] as const;
+  { key: 'streaming', label: 'Streaming', icon: 'television-play', tone: 'lavender' },
+  { key: 'music', label: 'Music', icon: 'music', tone: 'peach' },
+  { key: 'software', label: 'Software', icon: 'laptop', tone: 'sky' },
+  { key: 'gym', label: 'Gym membership', icon: 'dumbbell', tone: 'mint' },
+  { key: 'cloud', label: 'Cloud storage', icon: 'cloud-outline', tone: 'sky' },
+  { key: 'ai', label: 'AI service', icon: 'robot-happy-outline', tone: 'lavender' },
+  { key: 'mobile_plan', label: 'Mobile plan', icon: 'sim', tone: 'mint' },
+  { key: 'other', label: 'Other', icon: 'repeat', tone: 'blush' },
+] as const satisfies ReadonlyArray<{ key: string; label: string; icon: string; tone: BadgeTone }>;
 export type SubscriptionCategory = (typeof SUBSCRIPTION_CATEGORIES)[number]['key'];
+
+export function categoryMeta(list: ReadonlyArray<{ key: string; label: string; icon: string; tone: BadgeTone }>, key: string): { label: string; icon: string; tone: BadgeTone } {
+  const hit = list.find((x) => x.key === key) ?? list.find((x) => x.key === 'other');
+  return hit ? { label: hit.label, icon: hit.icon, tone: hit.tone } : { label: 'Other', icon: 'receipt', tone: 'blush' };
+}
+
+/** Well-known Philippine agencies → short monogram and badge tone. */
+const KNOWN_ORGS: ReadonlyArray<{ match: RegExp; short: string; tone: BadgeTone }> = [
+  { match: /\bDFA\b|Foreign Affairs/i, short: 'DFA', tone: 'sky' },
+  { match: /PhilSys|National ID/i, short: 'PSA', tone: 'lavender' },
+  { match: /\bPSA\b|Statistics Authority/i, short: 'PSA', tone: 'lavender' },
+  { match: /\bLTO\b|Land Transportation/i, short: 'LTO', tone: 'peach' },
+  { match: /\bNBI\b|Bureau of Investigation/i, short: 'NBI', tone: 'sky' },
+  { match: /\bPNP\b|National Police/i, short: 'PNP', tone: 'sky' },
+  { match: /\bSSS\b|Social Security/i, short: 'SSS', tone: 'mint' },
+  { match: /PhilHealth|Health Insurance Corporation/i, short: 'PHIC', tone: 'mint' },
+  { match: /Pag-?IBIG|Home Development Mutual/i, short: 'HDMF', tone: 'butter' },
+  { match: /\bBIR\b|Internal Revenue/i, short: 'BIR', tone: 'butter' },
+  { match: /\bPRC\b|Professional Regulation/i, short: 'PRC', tone: 'peach' },
+  { match: /\bDOLE\b|Department of Labor/i, short: 'DOLE', tone: 'peach' },
+  { match: /\bDMW\b|Migrant Workers/i, short: 'DMW', tone: 'sky' },
+  { match: /\bCOMELEC\b|Commission on Elections/i, short: 'COM', tone: 'lavender' },
+  { match: /\bCSC\b|Civil Service/i, short: 'CSC', tone: 'mint' },
+  { match: /barangay/i, short: 'BRGY', tone: 'blush' },
+];
+const TONES: readonly BadgeTone[] = ['mint', 'lavender', 'peach', 'sky', 'butter', 'blush'];
+
+/**
+ * A text monogram for an agency, issuer or biller — used instead of official
+ * seals or logos, which we don't have permission to reproduce.
+ */
+export function orgMonogram(name: string): { short: string; tone: BadgeTone; known: boolean } {
+  const n = name.trim();
+  if (!n) return { short: '?', tone: 'blush', known: false };
+  const known = KNOWN_ORGS.find((o) => o.match.test(n));
+  if (known) return { short: known.short, tone: known.tone, known: true };
+  let hash = 0;
+  for (let i = 0; i < n.length; i++) hash = (hash * 31 + n.charCodeAt(i)) >>> 0;
+  const tone = TONES[hash % TONES.length]!;
+  const paren = /\(([A-Za-z][A-Za-z0-9-]{1,5})\)/.exec(n);
+  if (paren) return { short: paren[1]!.toUpperCase().slice(0, 4), tone, known: true };
+  const words = n.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  const caps = words.filter((w) => /^[A-Z]/.test(w) && !/^(Of|The|And|For)$/.test(w));
+  const pick = caps.length >= 2 ? caps : words;
+  const short = pick.length === 1 ? pick[0]!.slice(0, 2) : pick.slice(0, 3).map((w) => w[0]).join('');
+  return { short: short.toUpperCase(), tone, known: false };
+}
 
 export function labelFor(list: ReadonlyArray<{ key: string; label: string }>, key: string): string {
   return list.find((x) => x.key === key)?.label ?? 'Other';

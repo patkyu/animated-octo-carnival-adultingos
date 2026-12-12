@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { CategoryIcon } from '@/ui/Badges';
 import { SUBSCRIPTION_CATEGORIES, firstError, makeRule, parseAmountToMinor, subscriptionInputSchema, todayInZone, type LocalDate, type RecurrenceFrequency } from '@adultingos/shared';
 import { createSubscription } from '@/db/finance';
 import { useAppStore } from '@/state/appStore';
@@ -47,7 +48,7 @@ export default function NewSubscription() {
       <Stack gap={24}>
         <FormSection>
           <TextField label="Service name" required value={name} onChangeText={setName} placeholder="e.g. Music streaming" maxLength={120} />
-          <SelectField label="Type" value={category} options={SUBSCRIPTION_CATEGORIES.map((c) => ({ value: c.key as string, label: c.label }))} onChange={setCategory} />
+          <SelectField label="Type" value={category} options={SUBSCRIPTION_CATEGORIES.map((c) => ({ value: c.key as string, label: c.label, leading: <CategoryIcon icon={c.icon} tone={c.tone} size={36} /> }))} onChange={setCategory} />
         </FormSection>
         <FormSection title="Price">
           <Segmented label="Currency" value={currency} onChange={setCurrency} options={[{ value: 'PHP', label: '₱ PHP' }, { value: 'USD', label: '$ USD' }]} />

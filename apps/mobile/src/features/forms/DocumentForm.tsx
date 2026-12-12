@@ -5,6 +5,7 @@ import { DOCUMENT_TEMPLATES, RENEWAL_OFFSET_CHOICES, documentInputSchema, docume
 import { AppText, Button, Stack } from '@/ui/primitives';
 import { DateField, FormSection, OffsetsField, Segmented, SelectField, TextField } from '@/ui/forms';
 import { Notice } from '@/ui/states';
+import { IssuerBadge } from '@/ui/Badges';
 
 export function emptyDocument(templateKey = 'passport'): DocumentInput {
   const t = documentTemplate(templateKey);
@@ -39,7 +40,7 @@ export function DocumentForm({ initial, onSubmit, submitLabel, lockTemplate }: {
     <Stack gap={24}>
       <FormSection>
         {!lockTemplate ? (
-          <SelectField label="Document type" value={v.templateKey} options={DOCUMENT_TEMPLATES.map((d) => ({ value: d.key, label: d.name, description: d.issuer || undefined }))}
+          <SelectField label="Document type" value={v.templateKey} options={DOCUMENT_TEMPLATES.map((d) => ({ value: d.key, label: d.name, description: d.issuer || undefined, leading: <IssuerBadge issuer={d.issuer} size={36} /> }))}
             onChange={(key) => reset({ ...emptyDocument(key), notes: v.notes })} />
         ) : null}
         <Controller control={control} name="name" render={({ field }) => (

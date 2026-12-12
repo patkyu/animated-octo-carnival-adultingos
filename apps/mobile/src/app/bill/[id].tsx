@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { describeRule, formatDateLong, formatDateShort, formatMinor, labelFor, BILL_CATEGORIES, todayInZone } from '@adultingos/shared';
+import { describeRule, formatDateLong, formatDateShort, formatMinor, labelFor, BILL_CATEGORIES, billProviders, categoryMeta, todayInZone } from '@adultingos/shared';
+import { CategoryIcon, OrgBadge } from '@/ui/Badges';
 import { deleteObligation, setArchived } from '@/db/obligations';
 import { getBillByObligation, listPayments } from '@/db/finance';
 import { useData } from '@/lib/useData';
@@ -44,7 +45,10 @@ export default function BillDetail() {
         <Mascot id="piso" expression={due?.tone === 'danger' ? 'concern' : 'happy'} size={72} />
         <Stack gap={4} style={{ flex: 1 }}>
           <AppText variant="title">{bill.obligation.title}</AppText>
-          <AppText color="textMuted">{[bill.provider, labelFor(BILL_CATEGORIES, bill.category)].filter(Boolean).join(' · ')}</AppText>
+          <Row gap={8} wrap>
+            <Row gap={6}><CategoryIcon {...categoryMeta(BILL_CATEGORIES, bill.category)} size={26} /><AppText color="textMuted">{labelFor(BILL_CATEGORIES, bill.category)}</AppText></Row>
+            {bill.provider ? <Row gap={6}><OrgBadge name={bill.provider} short={billProviders(bill.category).find((p) => p.name === bill.provider)?.short} size={26} /><AppText color="textMuted">{bill.provider}</AppText></Row> : null}
+          </Row>
           <SyncLabel state={bill.obligation.syncState} />
         </Stack>
       </Row>

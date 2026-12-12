@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { BILL_CATEGORIES, billInputSchema, firstError, makeRule, minorToInput, parseAmountToMinor, todayInZone, type BillInput, type RecurrenceFrequency } from '@adultingos/shared';
+import { BILL_CATEGORIES, billInputSchema, billProviders, labelFor, firstError, makeRule, minorToInput, parseAmountToMinor, todayInZone, type BillInput, type RecurrenceFrequency } from '@adultingos/shared';
 import { AppText, Button, Stack } from '@/ui/primitives';
 import { DateField, FormSection, OffsetsField, Segmented, SelectField, TextField, ToggleRow } from '@/ui/forms';
 import { Notice } from '@/ui/states';
+import { CategoryIcon, OrgBadge } from '@/ui/Badges';
+
+const OTHER = '__other';
 
 export const BILL_FREQS: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'monthly', label: 'Monthly' }, { value: 'weekly', label: 'Weekly' }, { value: 'quarterly', label: 'Quarterly' }, { value: 'yearly', label: 'Yearly' }, { value: 'none', label: 'One time' },
@@ -20,6 +23,25 @@ export function BillForm({ initial, onSubmit, submitLabel }: { initial: BillInpu
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<BillInput>) => setV((cur) => ({ ...cur, ...p }));
+  const providers = billProviders(v.category);
+  const listed = providers.some((p) => p.name === (v.provider ?? ''));
+  const [customProvider, setCustomProvider] = useState(() => !!initial.provider && !billProviders(initial.category).some((p) => p.name === initial.provider));
+
+  const changeCategory = (category: BillInput['category']) => {
+    const next = billProviders(category);
+    const keep = !v.provider || next.some((p) => p.name === v.provider) || customProvider;
+    set({ category, provider: keep ? v.provider : '' });
+    if (!next.length) setCustomProvider(false);
+  };
+  const pickProvider = (value: string) => {
+    if (value === OTHER) {
+      setCustomProvider(true);
+      if (listed) set({ provider: '' });
+      return;
+    }
+    setCustomProvider(false);
+    set({ provider: value, name: v.name.trim() ? v.name : labelFor(BILL_CATEGORIES, v.category) });
+  };
 
   const submit = async () => {
     const e: Record<string, string> = {};
@@ -46,9 +68,22 @@ export function BillForm({ initial, onSubmit, submitLabel }: { initial: BillInpu
   return (
     <Stack gap={24}>
       <FormSection>
-        <TextField label="Bill name" required value={v.name} onChangeText={(name) => set({ name })} placeholder="e.g. Electricity" maxLength={120} />
-        <TextField label="Provider (optional)" value={v.provider ?? ''} onChangeText={(provider) => set({ provider })} maxLength={80} />
-        <SelectField label="Category" value={v.category} options={BILL_CATEGORIES.map((c) => ({ value: c.key as string, label: c.label }))} onChange={(category) => set({ category })} />
+        <TextField label="Bill name" required value={v.name} onChangeText={(name) => set({ name })} placeholder="e.g. Electricity, Water, Rent" maxLength={120} />
+        <SelectField label="Category" value={v.category} options={BILL_CATEGORIES.map((c) => ({ value: c.key as string, label: c.label, leading: <CategoryIcon icon={c.icon} tone={c.tone} size={36} /> }))} onChange={changeCategory} />
+        {providers.length ? (
+          <SelectField
+            label="Provider (optional)"
+            value={customProvider ? OTHER : listed ? (v.provider ?? null) : null}
+            options={[
+              ...providers.map((p) => ({ value: p.name, label: p.name, leading: <OrgBadge name={p.name} short={p.short} size={36} /> })),
+              { value: OTHER, label: 'Other / not listed', description: 'Type the provider name yourself', leading: <CategoryIcon icon="pencil-outline" tone="blush" size={36} /> },
+            ]}
+            onChange={pickProvider}
+          />
+        ) : null}
+        {!providers.length || customProvider ? (
+          <TextField label={providers.length ? 'Provider name' : 'Provider (optional)'} value={v.provider ?? ''} onChangeText={(provider) => set({ provider })} maxLength={80} placeholder={providers.length ? 'e.g. your local cooperative' : undefined} />
+        ) : null}
       </FormSection>
       <FormSection title="Amount">
         <Segmented label="Currency" value={v.currency} onChange={(currency) => set({ currency })} options={[{ value: 'PHP', label: '₱ PHP' }, { value: 'USD', label: '$ USD' }]} />

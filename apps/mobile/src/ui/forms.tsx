@@ -118,7 +118,7 @@ export function ToggleRow({ label, helper, value, onChange, disabled }: { label:
 
 /** Pick one option from a sheet. */
 export function SelectField<T extends string>({ label, value, options, onChange, required, error, helper }: {
-  label: string; value: T | null; options: { value: T; label: string; description?: string }[]; onChange: (v: T) => void; required?: boolean; error?: string | null; helper?: string;
+  label: string; value: T | null; options: { value: T; label: string; description?: string; leading?: ReactNode }[]; onChange: (v: T) => void; required?: boolean; error?: string | null; helper?: string;
 }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
@@ -133,6 +133,7 @@ export function SelectField<T extends string>({ label, value, options, onChange,
         onPress={() => setOpen(true)}
         style={[styles.input, { backgroundColor: t.c.surface, borderColor: error ? t.c.danger : t.c.borderStrong, borderWidth: 1.5, minHeight: 52 }]}
       >
+        {current?.leading ? current.leading : null}
         <AppText style={{ flex: 1 }} color={current ? 'text' : 'textMuted'}>{current?.label ?? 'Choose…'}</AppText>
         <Icon name="chevron-down" color="textMuted" />
       </Pressable>
@@ -150,6 +151,7 @@ export function SelectField<T extends string>({ label, value, options, onChange,
               }}
               style={({ pressed }) => [styles.option, { backgroundColor: o.value === value ? t.c.primarySoft : pressed ? t.c.surfaceSunken : 'transparent' }]}
             >
+              {o.leading ? o.leading : null}
               <View style={{ flex: 1 }}>
                 <AppText variant="bodyStrong" color={o.value === value ? 'onPrimarySoft' : 'text'}>{o.label}</AppText>
                 {o.description ? <AppText variant="support" color="textMuted">{o.description}</AppText> : null}

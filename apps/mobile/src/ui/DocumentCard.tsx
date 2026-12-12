@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { DOCUMENT_STATUS_LABEL, expiryCountdown, type DocumentStatus } from '@adultingos/shared';
 import type { DocumentRecord } from '@/db/documents';
+import { IssuerBadge } from './Badges';
 import { AppText, Card, Icon, Row, Stack, StatusBadge, type StatusTone } from './primitives';
 
 export const STATUS_TONE: Record<DocumentStatus, StatusTone> = {
@@ -11,7 +12,7 @@ export function DocumentCard({ d, today }: { d: DocumentRecord; today: string })
   return (
     <Card onPress={() => router.push(`/document/${d.id}`)} accessibilityLabel={`${d.name}. ${DOCUMENT_STATUS_LABEL[d.status]}. ${expiryCountdown(d.expiryDate, today)}`}>
       <Row gap={12}>
-        <Icon name="file-text" color="primary" />
+        <IssuerBadge issuer={d.issuer} size={44} />
         <Stack gap={4} style={{ flex: 1 }}>
           <AppText variant="bodyStrong">{d.name}</AppText>
           <Row wrap gap={8}>

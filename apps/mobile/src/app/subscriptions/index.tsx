@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { SUBSCRIPTION_CATEGORIES, daysBetween, formatMinor, labelFor, relativeDayPhrase, todayInZone } from '@adultingos/shared';
+import { CategoryIcon } from '@/ui/Badges';
+import { SUBSCRIPTION_CATEGORIES, categoryMeta, daysBetween, formatMinor, labelFor, relativeDayPhrase, todayInZone } from '@adultingos/shared';
 import { listSubscriptions } from '@/db/finance';
 import { useData } from '@/lib/useData';
 import { useAppStore } from '@/state/appStore';
@@ -20,7 +21,8 @@ export default function Subscriptions() {
 
   const SubCard = ({ s }: { s: (typeof active)[number] }) => (
     <Card onPress={() => router.push(`/subscription/${s.obligation.id}`)} accessibilityLabel={`${s.obligation.title}, ${formatMinor(s.amountMinor, s.currency)}`}>
-      <Row style={{ justifyContent: 'space-between' }}>
+      <Row gap={12} style={{ justifyContent: 'space-between' }}>
+        <CategoryIcon {...categoryMeta(SUBSCRIPTION_CATEGORIES, s.category)} size={44} />
         <Stack gap={4} style={{ flex: 1 }}>
           <AppText variant="bodyStrong">{s.obligation.title}</AppText>
           <Row wrap gap={8}>

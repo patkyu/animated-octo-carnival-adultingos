@@ -14,6 +14,7 @@ import { ConfirmDialog, Sheet, toast } from '@/ui/overlays';
 import { EmptyState, LoadingList, Notice } from '@/ui/states';
 import { SyncLabel } from '@/ui/SyncLabel';
 import { STATUS_TONE } from '@/ui/DocumentCard';
+import { IssuerBadge } from '@/ui/Badges';
 
 export default function DocumentDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -55,7 +56,7 @@ export default function DocumentDetail() {
 
       <Card>
         <Stack gap={12}>
-          <Row gap={12}><Icon name="briefcase" color="textMuted" /><AppText>{doc.issuer || 'Issuer not set'}</AppText></Row>
+          <Row gap={12}>{doc.issuer ? <IssuerBadge issuer={doc.issuer} size={28} /> : <Icon name="briefcase" color="textMuted" />}<AppText style={{ flex: 1 }}>{doc.issuer || 'Issuer not set'}</AppText></Row>
           {doc.issueDate ? <Row gap={12}><Icon name="calendar" color="textMuted" /><AppText>Issued {formatDateLong(doc.issueDate)}</AppText></Row> : null}
           <Row gap={12}><Icon name="clock" color="textMuted" /><AppText>{doc.expiryDate ? `Expires ${formatDateLong(doc.expiryDate)} · ${expiryCountdown(doc.expiryDate, today).toLowerCase()}` : 'No expiration date'}</AppText></Row>
           {doc.expiryDate ? <Row gap={12}><Icon name="bell" color="textMuted" /><AppText>{doc.reminderOffsets.length ? `Reminders ${doc.reminderOffsets.map((n) => (n === 0 ? 'on the day' : `${n} days before`)).join(', ')}` : 'No reminders'}</AppText></Row> : null}

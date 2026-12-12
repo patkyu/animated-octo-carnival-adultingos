@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { BILL_CATEGORIES, FINANCE_DISCLAIMER, formatMinor, formatMonthYear, labelFor } from '@adultingos/shared';
+import { BILL_CATEGORIES, FINANCE_DISCLAIMER, categoryMeta, formatMinor, formatMonthYear, labelFor } from '@adultingos/shared';
+import { BillAvatar, CategoryIcon } from '@/ui/Badges';
 import { listBills, financeOverview } from '@/db/finance';
 import { listItems } from '@/db/obligations';
 import { toggleItem } from '@/features/actions';
@@ -57,8 +58,9 @@ export default function Bills() {
                   <AppText variant="section">Spending by category</AppText>
                   <AppText variant="caption" color="textMuted">Recorded payments, last 3 months</AppText>
                   {data.overview.byCategory.map((c) => (
-                    <Row key={c.category} style={{ justifyContent: 'space-between' }}>
-                      <AppText>{labelFor(BILL_CATEGORIES, c.category)}</AppText>
+                    <Row key={c.category} gap={10} style={{ justifyContent: 'space-between' }}>
+                      <CategoryIcon {...categoryMeta(BILL_CATEGORIES, c.category)} size={28} />
+                      <AppText style={{ flex: 1 }}>{labelFor(BILL_CATEGORIES, c.category)}</AppText>
                       <AppText variant="bodyStrong">{formatMinor(c.totalMinor, 'PHP')}</AppText>
                     </Row>
                   ))}
@@ -89,10 +91,11 @@ export default function Bills() {
             <Stack gap={8}>
               {data.bills.map((b) => (
                 <Card key={b.id} onPress={() => router.push(`/bill/${b.obligation.id}`)} accessibilityLabel={b.obligation.title}>
-                  <Row style={{ justifyContent: 'space-between' }}>
+                  <Row gap={12} style={{ justifyContent: 'space-between' }}>
+                    <BillAvatar category={b.category} provider={b.provider} />
                     <Stack gap={0} style={{ flex: 1 }}>
                       <AppText variant="bodyStrong">{b.obligation.title}</AppText>
-                      <AppText variant="caption" color="textMuted">{labelFor(BILL_CATEGORIES, b.category)}{b.current?.status === 'open' ? ` · next ${b.current.dueDate}` : ''}</AppText>
+                      <AppText variant="caption" color="textMuted">{[b.provider, labelFor(BILL_CATEGORIES, b.category)].filter(Boolean).join(' · ')}{b.current?.status === 'open' ? ` · next ${b.current.dueDate}` : ''}</AppText>
                     </Stack>
                     <AppText variant="bodyStrong">{b.amountMinor !== null ? formatMinor(b.amountMinor, b.currency) : 'Varies'}</AppText>
                   </Row>
@@ -109,3 +112,4 @@ export default function Bills() {
     </>
   );
 }
+

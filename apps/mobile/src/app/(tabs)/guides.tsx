@@ -9,6 +9,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { AppText, Card, Chip, Icon, Row, Stack, StatusBadge } from '@/ui/primitives';
 import { TextField } from '@/ui/forms';
 import { Mascot } from '@/ui/Mascot';
+import { CategoryIcon, OrgBadge } from '@/ui/Badges';
 import { EmptyState, ErrorState, LoadingList, Notice } from '@/ui/states';
 import { IS_PRODUCTION } from '@/config/env';
 
@@ -17,7 +18,7 @@ function GuideCard({ g }: { g: GuideWithMeta }) {
     <Card onPress={() => router.push(`/guide/${g.slug}`)} accessibilityLabel={`${g.title}. ${g.unverifiedPreview ? 'Draft, not yet verified.' : ''}`}>
       <Stack gap={6}>
         <Row gap={10} style={{ alignItems: 'flex-start' }}>
-          <Icon name={g.category === 'government' ? 'shield' : 'book-open'} color="primary" />
+          {g.agency ? <OrgBadge name={g.agency} size={44} /> : <CategoryIcon icon="book-open-page-variant-outline" tone="mint" size={44} />}
           <Stack gap={2} style={{ flex: 1 }}>
             <AppText variant="bodyStrong">{g.title}</AppText>
             {g.agency ? <AppText variant="caption" color="textMuted">{g.agency}</AppText> : null}

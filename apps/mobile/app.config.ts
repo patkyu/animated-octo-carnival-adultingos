@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: isProd ? 'AdultingOS' : APP_ENV === 'demo' ? 'AdultingOS Demo' : 'AdultingOS Dev',
   slug: 'adultingos',
   scheme: 'adultingos',
-  version: '1.0.2',
+  version: '1.0.3',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -21,7 +21,7 @@ const config: ExpoConfig = {
   android: {
     // Proposed id — confirm availability in Play Console before the first upload.
     package: isProd ? 'com.adultingos.app' : `com.adultingos.app.${APP_ENV === 'demo' ? 'demo' : 'dev'}`,
-    versionCode: 3,
+    versionCode: 4,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       monochromeImage: './assets/adaptive-icon-monochrome.png',
